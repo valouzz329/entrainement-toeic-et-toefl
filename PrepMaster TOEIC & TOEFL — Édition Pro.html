@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepMaster TOEIC & TOEFL — Édition Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- BARRE DE NAVIGATION -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <button onclick="navigate('home')" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-bold shadow-md group-hover:scale-105 transition">
+            PM
+          </div>
+          <div class="text-left">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 block leading-none">PrepMaster <span class="text-indigo-600">Pro</span></span>
+            <span class="text-[11px] font-medium text-slate-500 tracking-wide">TOEIC & TOEFL iBT</span>
+          </div>
+        </button>
+
+        <nav class="flex items-center gap-1 sm:gap-2">
+          <button id="nav-home" onclick="navigate('home')" class="px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span class="hidden sm:inline">Accueil</span>
+          </button>
+          <button id="nav-toeic" onclick="navigate('toeic')" class="px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+            <span>TOEIC</span>
+          </button>
+          <button id="nav-toefl" onclick="navigate('toefl')" class="px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>TOEFL</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main id="app-root" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8"></main>
+
+  <!-- PIED DE PAGE -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>© 2026 PrepMaster TOEIC & TOEFL — Édition Pro. Paraphrases authentiques, rythmes officiels & correction IA.</p>
+      <button onclick="openResetModal()" class="text-slate-400 hover:text-rose-600 transition underline">Réinitialiser ma progression</button>
+    </div>
+  </footer>
+
+  <!-- TOAST & MODALE -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Confirmation</h3>
+      <p id="modal-message" class="text-sm text-slate-600 mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Annuler</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CONFIGURATION API GEMINI & GESTION D'ÉTAT (LOCALSTORAGE)
+       ========================================================================= */
+    const STORAGE_KEY = 'prepmaster_pro_v2';
+    const GEMINI_API_KEY = ""; // Fourni automatiquement par l'environnement
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+
+    async function callGeminiJSON(prompt, systemPrompt, schema) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: schema
+        }
+      };
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!txt) throw new Error('Réponse vide');
+          return JSON.parse(txt);
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          } else {
+            throw err;
+          }
+        }
+      }
+    }
+
+    const defaultProgress = {
+      toeicHistory: [],
+      toeflHistory: [],
+      writingHistory: [],
+      toeicVocabMastered: [],
+      toeflVocabMastered: [],
+      toeicGrammarDone: [],
+      toeflGrammarDone: []
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultProgress));
+        return { ...JSON.parse(JSON.stringify(defaultProgress)), ...JSON.parse(raw) };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultProgress));
+      }
+    }
+
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress)); } catch (e) {}
+    }
+
+    const state = {
+      view: 'home',
+      toeicTab: 'exam',
+      toeflTab: 'exam', // 'exam' | 'writingLab' | 'vocab' | 'grammar'
+      progress: loadProgress(),
+      vocabUI: {
+        toeic: { mode: 'flashcards', theme: 'Tous', status: 'all', search: '', cardIdx: 0, flipped: false, quiz: null },
+        toefl: { mode: 'flashcards', theme: 'Tous', status: 'all', search: '', cardIdx: 0, flipped: false, quiz: null }
+      },
+      grammarUI: {
+        toeic: { selectedId: 'tg1', answers: {} },
+        toefl: { selectedId: 'fg1', answers: {} }
+      },
+      writingLab: {
+        selectedPromptId: 'w_int_1',
+        essayText: '',
+        isGrading: false,
+        report: null
+      },
+      toeicExam: null,
+      toeflExam: null,
+      timerInterval: null,
+      speakingInterval: null,
+      speechRate: 1.0,
+      mediaRecorder: null,
+      recordedChunks: [],
+      recordedAudioUrls: {}
+    };
+
+    /* =========================================================================
+       2. UTILITAIRES : TOAST, MODALE, TTS, CHRONO
+       ========================================================================= */
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const colors = { info: 'bg-slate-800 text-white', success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', warning: 'bg-amber-500 text-white' };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in pointer-events-auto`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function openModal(title, msg, onConfirm, btnColor = 'bg-indigo-600 hover:bg-indigo-700') {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = msg;
+      const btn = document.getElementById('modal-confirm-btn');
+      btn.className = `px-4 py-2 rounded-xl text-sm font-semibold text-white transition ${btnColor}`;
+      btn.onclick = () => { closeModal(); onConfirm(); };
+      const m = document.getElementById('custom-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('custom-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function openResetModal() {
+      openModal('Réinitialiser toute la progression ?', 'Vos scores TOEIC/TOEFL, essais corrigés, mots maîtrisés et fiches de grammaire seront effacés.', () => {
+        state.progress = JSON.parse(JSON.stringify(defaultProgress));
+        saveProgress();
+        showToast('Progression réinitialisée.', 'info');
+        render();
+      }, 'bg-rose-600 hover:bg-rose-700');
+    }
+
+    function speakEnglish(text, rate = state.speechRate) {
+      if (!('speechSynthesis' in window)) return showToast('Synthèse vocale indisponible.', 'warning');
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const v = voices.find(x => x.lang === 'en-US') || voices.find(x => x.lang.startsWith('en'));
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function setSpeechRate(val) {
+      state.speechRate = parseFloat(val);
+      showToast(`Vitesse audio : ${val}x`, 'info');
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      return h > 0 ? `${h}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+    }
+
+    function clearTimers() {
+      if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+      if (state.speakingInterval) { clearInterval(state.speakingInterval); state.speakingInterval = null; }
+    }
+
+    function escAttr(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /* =========================================================================
+       3. VOCABULAIRE TOEIC (60 MOTS HAUT NIVEAU BUSINESS)
+       ========================================================================= */
+    const TOEIC_VOCAB = [
+      // Management & Stratégie (12)
+      { id:'tv1', theme:'Management & Stratégie', en:'Streamline', fr:'Rationaliser / Optimiser', syn:'Make more efficient', ex:'The new ERP platform will streamline cross-departmental workflows.' },
+      { id:'tv2', theme:'Management & Stratégie', en:'Contingency', fr:'Plan d’urgence / Imprévu', syn:'Backup arrangement', ex:'Executives drafted a contingency plan in case the supplier defaults.' },
+      { id:'tv3', theme:'Management & Stratégie', en:'Subsidiary', fr:'Filiale', syn:'Affiliated branch', ex:'Our Zurich subsidiary exceeded its annual revenue targets.' },
+      { id:'tv4', theme:'Management & Stratégie', en:'Overhaul', fr:'Refonte complète', syn:'Comprehensive restructuring', ex:'The board approved a complete overhaul of our logistics division.' },
+      { id:'tv5', theme:'Management & Stratégie', en:'Leverage', fr:'Tirer parti de / Exploiter', syn:'Capitalize on', ex:'We aim to leverage our brand reputation to enter Asian markets.' },
+      { id:'tv6', theme:'Management & Stratégie', en:'Benchmark', fr:'Point de référence', syn:'Performance standard', ex:'Their customer retention rate serves as an industry benchmark.' },
+      { id:'tv7', theme:'Management & Stratégie', en:'Tentative', fr:'Provisoire / Sous réserve', syn:'Not yet finalized', ex:'Please review the tentative itinerary before we book the flights.' },
+      { id:'tv8', theme:'Management & Stratégie', en:'Liaise', fr:'Assurer la liaison', syn:'Coordinate closely with', ex:'She will liaise with municipal officials regarding building permits.' },
+      { id:'tv9', theme:'Management & Stratégie', en:'Unanimous', fr:'Unanime', syn:'Agreed upon by everyone', ex:'The proposal passed with unanimous backing from the directors.' },
+      { id:'tv10', theme:'Management & Stratégie', en:'Quorum', fr:'Quorum (nombre minimal)', syn:'Minimum attendance required', ex:'Because several members were absent, the committee lacked a quorum.' },
+      { id:'tv11', theme:'Management & Stratégie', en:'Mitigate', fr:'Atténuer (un risque)', syn:'Reduce the severity of', ex:'Diversifying our vendor base will mitigate supply chain risks.' },
+      { id:'tv12', theme:'Management & Stratégie', en:'Merger', fr:'Fusion d’entreprises', syn:'Corporate consolidation', ex:'Regulatory authorities are scrutinizing the proposed telecom merger.' },
+
+      // Finance & Comptabilité (12)
+      { id:'tv13', theme:'Finance & Comptabilité', en:'Discrepancy', fr:'Écart / Divergence', syn:'Mismatch in figures', ex:'Auditors flagged a minor discrepancy in the third-quarter ledger.' },
+      { id:'tv14', theme:'Finance & Comptabilité', en:'Reimburse', fr:'Rembourser des frais', syn:'Compensate for expenses', ex:'Employees must submit itemized receipts to be reimbursed.' },
+      { id:'tv15', theme:'Finance & Comptabilité', en:'Allocate', fr:'Allouer / Affecter', syn:'Designate funds for', ex:'Management decided to allocate additional capital to R&D.' },
+      { id:'tv16', theme:'Finance & Comptabilité', en:'Remit', fr:'Effectuer un versement', syn:'Send payment', ex:'Kindly remit the outstanding balance within fifteen business days.' },
+      { id:'tv17', theme:'Finance & Comptabilité', en:'Overhead', fr:'Frais généraux', syn:'Fixed operating expenses', ex:'Downsizing our office footprint substantially lowered monthly overhead.' },
+      { id:'tv18', theme:'Finance & Comptabilité', en:'Lucrative', fr:'Lucratif / Rentable', syn:'Highly profitable', ex:'The consultancy secured a lucrative five-year government contract.' },
+      { id:'tv19', theme:'Finance & Comptabilité', en:'Depreciation', fr:'Amortissement / Dépréciation', syn:'Decline in asset value', ex:'Accountants calculated the annual depreciation of the delivery fleet.' },
+      { id:'tv20', theme:'Finance & Comptabilité', en:'Rebate', fr:'Ristourne / Remise différée', syn:'Partial cash refund', ex:'Corporate buyers qualify for a 10% rebate on bulk software licenses.' },
+      { id:'tv21', theme:'Finance & Comptabilité', en:'Stipend', fr:'Indemnité forfaitaire', syn:'Fixed allowance', ex:'Remote staff receive a monthly stipend for home-office equipment.' },
+      { id:'tv22', theme:'Finance & Comptabilité', en:'Forfeit', fr:'Perdre (un droit/acompte)', syn:'Give up as a penalty', ex:'Cancellations made under 48 hours prior will forfeit the deposit.' },
+      { id:'tv23', theme:'Finance & Comptabilité', en:'Fiscal', fr:'Fiscal / Budgétaire', syn:'Relating to financial year', ex:'Net profits climbed 14% during the previous fiscal year.' },
+      { id:'tv24', theme:'Finance & Comptabilité', en:'Insolvent', fr:'Insolvable', syn:'Unable to pay debts', ex:'After two consecutive poor quarters, the retailer became insolvent.' },
+
+      // Logistique & Achats (12)
+      { id:'tv25', theme:'Logistique & Achats', en:'Expedite', fr:'Accélérer / Expédier en urgence', syn:'Speed up processing', ex:'We paid an extra courier fee to expedite the customs clearance.' },
+      { id:'tv26', theme:'Logistique & Achats', en:'Procure', fr:'Se procurer / Acheter', syn:'Acquire officially', ex:'The purchasing team struggled to procure semiconductors on short notice.' },
+      { id:'tv27', theme:'Logistique & Achats', en:'Bottleneck', fr:'Goulot d’étranglement', syn:'Production slowdown point', ex:'Manual packaging created a severe bottleneck on the assembly line.' },
+      { id:'tv28', theme:'Logistique & Achats', en:'Backlog', fr:'Retard accumulé (commandes)', syn:'Unfulfilled orders', ex:'Overtime shifts were authorized to clear the holiday shipping backlog.' },
+      { id:'tv29', theme:'Logistique & Achats', en:'Consignment', fr:'Expédition / Lot de marchandises', syn:'Batch of shipped goods', ex:'The latest consignment of textiles arrived intact at the port.' },
+      { id:'tv30', theme:'Logistique & Achats', en:'Itinerary', fr:'Itinéraire détaillé', syn:'Travel schedule', ex:'Check your revised flight itinerary for the updated boarding gate.' },
+      { id:'tv31', theme:'Logistique & Achats', en:'Inventory', fr:'Stock / Inventaire', syn:'Stocked merchandise', ex:'Automated scanners track warehouse inventory in real time.' },
+      { id:'tv32', theme:'Logistique & Achats', en:'Dispatch', fr:'Expédier / Dépêcher', syn:'Send out promptly', ex:'A field technician was dispatched immediately to repair the server.' },
+      { id:'tv33', theme:'Logistique & Achats', en:'Perishable', fr:'Périssable', syn:'Prone to spoiling', ex:'Refrigerated trucks are mandatory for transporting perishable cargo.' },
+      { id:'tv34', theme:'Logistique & Achats', en:'Replenish', fr:'Réapprovisionner', syn:'Restock supplies', ex:'Store managers replenish high-demand items every Tuesday morning.' },
+      { id:'tv35', theme:'Logistique & Achats', en:'Tariff', fr:'Droit de douane', syn:'Import duty', ex:'New international tariffs increased the landed cost of raw steel.' },
+      { id:'tv36', theme:'Logistique & Achats', en:'Freight', fr:'Fret / Transport lourd', syn:'Commercial cargo', ex:'Maritime freight remains the most economical option for bulk goods.' },
+
+      // RH & Carrière (12)
+      { id:'tv37', theme:'RH & Carrière', en:'Attrition', fr:'Départ naturel / Rotation', syn:'Gradual staff reduction', ex:'Improved mentorship programs helped curb employee attrition.' },
+      { id:'tv38', theme:'RH & Carrière', en:'Severance', fr:'Indemnité de licenciement', syn:'Departure compensation', ex:'Laid-off engineers received a comprehensive severance package.' },
+      { id:'tv39', theme:'RH & Carrière', en:'Appraise', fr:'Évaluer (une performance)', syn:'Assess formally', ex:'Supervisors appraise each team member’s objectives biannually.' },
+      { id:'tv40', theme:'RH & Carrière', en:'Probation', fr:'Période d’essai', syn:'Initial trial phase', ex:'Upon completing the 90-day probation, hires gain full benefits.' },
+      { id:'tv41', theme:'RH & Carrière', en:'Credentials', fr:'Qualifications / Diplômes', syn:'Verified qualifications', ex:'Applicants must upload their academic credentials via the portal.' },
+      { id:'tv42', theme:'RH & Carrière', en:'Onboarding', fr:'Intégration d’un nouvel employé', syn:'New-hire orientation', ex:'HR redesigned the onboarding process to accelerate productivity.' },
+      { id:'tv43', theme:'RH & Carrière', en:'Proficient', fr:'Compétent / Maîtrisant', syn:'Highly skilled', ex:'Candidates should be proficient in data visualization tools.' },
+      { id:'tv44', theme:'RH & Carrière', en:'Vacancy', fr:'Poste vacant', syn:'Open position', ex:'Internal staff are encouraged to apply for the managerial vacancy.' },
+      { id:'tv45', theme:'RH & Carrière', en:'Delegate', fr:'Déléguer', syn:'Entrust tasks to others', ex:'Effective directors delegate routine duties to focus on strategy.' },
+      { id:'tv46', theme:'RH & Carrière', en:'Mandatory', fr:'Obligatoire', syn:'Compulsory', ex:'Completing the cybersecurity module is mandatory for all personnel.' },
+      { id:'tv47', theme:'RH & Carrière', en:'Incentive', fr:'Prime / Incitation', syn:'Performance motivation', ex:'Sales reps receive a quarterly bonus as an incentive to close deals.' },
+      { id:'tv48', theme:'RH & Carrière', en:'Tenure', fr:'Ancienneté / Mandat', syn:'Period of service', ex:'During her ten-year tenure, the firm tripled its workforce.' },
+
+      // Juridique, Contrats & Événements (12)
+      { id:'tv49', theme:'Juridique & Contrats', en:'Stringent', fr:'Strict / Rigoureux', syn:'Very strict', ex:'All medical devices must pass stringent safety inspections.' },
+      { id:'tv50', theme:'Juridique & Contrats', en:'Compliance', fr:'Conformité réglementaire', syn:'Adherence to rules', ex:'Our legal team ensures full compliance with European privacy laws.' },
+      { id:'tv51', theme:'Juridique & Contrats', en:'Stipulate', fr:'Stipuler / Préciser par contrat', syn:'Specify as a condition', ex:'The lease stipulates that tenants must maintain the interior.' },
+      { id:'tv52', theme:'Juridique & Contrats', en:'Venue', fr:'Lieu d’un événement', syn:'Event location', ex:'We reserved a larger convention venue to accommodate 500 guests.' },
+      { id:'tv53', theme:'Juridique & Contrats', en:'Binding', fr:'Juridiquement contraignant', syn:'Legally enforceable', ex:'Once countersigned, the non-disclosure agreement becomes binding.' },
+      { id:'tv54', theme:'Juridique & Contrats', en:'Liability', fr:'Responsabilité juridique', syn:'Legal responsibility', ex:'The policy shields the contractor from third-party liability.' },
+      { id:'tv55', theme:'Juridique & Contrats', en:'Amendment', fr:'Avenant / Modification', syn:'Formal revision', ex:'Both parties agreed to a minor amendment to the delivery clause.' },
+      { id:'tv56', theme:'Juridique & Contrats', en:'Endorse', fr:'Approuver / Parrainer', syn:'Publicly support', ex:'Industry associations endorsed the new sustainability standard.' },
+      { id:'tv57', theme:'Juridique & Contrats', en:'Arbitration', fr:'Arbitrage (résolution de litige)', syn:'Out-of-court settlement', ex:'Contract disputes will be resolved through neutral arbitration.' },
+      { id:'tv58', theme:'Juridique & Contrats', en:'Warranty', fr:'Garantie constructeur', syn:'Written guarantee', ex:'Defective components are replaced free under the two-year warranty.' },
+      { id:'tv59', theme:'Juridique & Contrats', en:'Proprietary', fr:'Breveté / Propriétaire', syn:'Exclusively owned', ex:'Employees are barred from sharing proprietary source code.' },
+      { id:'tv60', theme:'Juridique & Contrats', en:'Keynote', fr:'Discours d’ouverture', syn:'Featured opening speech', ex:'Dr. Lin will deliver the keynote address at the summit.' }
+    ];
+
+    /* =========================================================================
+       4. VOCABULAIRE TOEFL (60 MOTS HAUT NIVEAU ACADÉMIQUE)
+       ========================================================================= */
+    const TOEFL_VOCAB = [
+      // Sciences & Écologie (12)
+      { id:'fv1', theme:'Sciences & Écologie', en:'Desiccation', fr:'Dessèchement extrême', syn:'Extreme drying out', ex:'Desert amphibians burrow underground to survive seasonal desiccation.' },
+      { id:'fv2', theme:'Sciences & Écologie', en:'Proliferate', fr:'Proliférer / Se multiplier', syn:'Multiply rapidly', ex:'Algal blooms proliferate when agricultural runoff warms coastal waters.' },
+      { id:'fv3', theme:'Sciences & Écologie', en:'Catalyze', fr:'Catalyser / Déclencher', syn:'Accelerate a process', ex:'Volcanic ash can catalyze rapid atmospheric cooling.' },
+      { id:'fv4', theme:'Sciences & Écologie', en:'Anthropogenic', fr:'D’origine humaine', syn:'Human-induced', ex:'Ice-core records clearly distinguish natural cycles from anthropogenic warming.' },
+      { id:'fv5', theme:'Sciences & Écologie', en:'Resilient', fr:'Résilient / Résistant', syn:'Able to recover quickly', ex:'Biodiverse ecosystems are far more resilient to invasive pests.' },
+      { id:'fv6', theme:'Sciences & Écologie', en:'Vestigial', fr:'Vestigial / Résiduel', syn:'Leftover from evolution', ex:'Whales retain tiny vestigial pelvic bones from land-dwelling ancestors.' },
+      { id:'fv7', theme:'Sciences & Écologie', en:'Coalesce', fr:'Fusionner / S’unir', syn:'Merge into one mass', ex:'Cosmic dust particles gradually coalesce under gravity to form planets.' },
+      { id:'fv8', theme:'Sciences & Écologie', en:'Ephemeral', fr:'Éphémère / Transitoire', syn:'Short-lived', ex:'Desert wildflowers bloom in ephemeral bursts following rare rainfall.' },
+      { id:'fv9', theme:'Sciences & Écologie', en:'Fluctuate', fr:'Fluctuer / Varier', syn:'Rise and fall irregularly', ex:'Glacial temperatures fluctuate in response to orbital variations.' },
+      { id:'fv10', theme:'Sciences & Écologie', en:'Precipitate', fr:'Précipiter / Provoquer', syn:'Trigger suddenly', ex:'Habitat fragmentation can precipitate local species extinction.' },
+      { id:'fv11', theme:'Sciences & Écologie', en:'Exacerbate', fr:'Aggraver / Exacerber', syn:'Make worse', ex:'Prolonged drought exacerbated the severity of regional wildfires.' },
+      { id:'fv12', theme:'Sciences & Écologie', en:'Symbiotic', fr:'Symbiotique', syn:'Mutually beneficial', ex:'Coral reefs rely on a symbiotic relationship with microscopic algae.' },
+
+      // Recherche & Méthode Scientifique (12)
+      { id:'fv13', theme:'Recherche & Analyse', en:'Corroborate', fr:'Corroborer / Confirmer', syn:'Confirm with evidence', ex:'Independent satellite measurements corroborate the ground-based data.' },
+      { id:'fv14', theme:'Recherche & Analyse', en:'Empirical', fr:'Empirique (observé)', syn:'Based on observation', ex:'The hypothesis remained speculative until empirical trials were run.' },
+      { id:'fv15', theme:'Recherche & Analyse', en:'Paradigm', fr:'Paradigme / Modèle dominant', syn:'Theoretical framework', ex:'Plate tectonics triggered a profound paradigm shift in geology.' },
+      { id:'fv16', theme:'Recherche & Analyse', en:'Anomaly', fr:'Anomalie', syn:'Unexpected deviation', ex:'Astronomers noticed a gravitational anomaly near the outer orbit.' },
+      { id:'fv17', theme:'Recherche & Analyse', en:'Plausible', fr:'Plausible / Crédible', syn:'Reasonably believable', ex:'The historian advanced a plausible explanation for the trade collapse.' },
+      { id:'fv18', theme:'Recherche & Analyse', en:'Refute', fr:'Réfuter', syn:'Disprove', ex:'Radiocarbon dating helped refute the earlier chronological estimate.' },
+      { id:'fv19', theme:'Recherche & Analyse', en:'Extrapolate', fr:'Extrapoler', syn:'Infer beyond known data', ex:'Researchers caution against extrapolating lab results to wild populations.' },
+      { id:'fv20', theme:'Recherche & Analyse', en:'Synthesize', fr:'Synthétiser', syn:'Combine into a whole', ex:'The review paper synthesizes three decades of neuroscience research.' },
+      { id:'fv21', theme:'Recherche & Analyse', en:'Delineate', fr:'Délimiter / Décrire précisément', syn:'Outline clearly', ex:'The study delineates the exact boundaries of the ancient watershed.' },
+      { id:'fv22', theme:'Recherche & Analyse', en:'Meticulous', fr:'Méticuleux / Rigoureux', syn:'Extremely thorough', ex:'Meticulous excavation preserved fragile wooden tools in the peat bog.' },
+      { id:'fv23', theme:'Recherche & Analyse', en:'Tenuous', fr:'Ténu / Fragile (lien)', syn:'Weak and uncertain', ex:'The causal link between the two variables remains tenuous at best.' },
+      { id:'fv24', theme:'Recherche & Analyse', en:'Ostensibly', fr:'Apparemment / En apparence', syn:'Seemingly on the surface', ex:'The wall was ostensibly built for defense, though it also regulated trade.' },
+
+      // Histoire, Archéologie & Sociologie (12)
+      { id:'fv25', theme:'Histoire & Sociologie', en:'Indigenous', fr:'Autochtone / Indigène', syn:'Native to a region', ex:'Indigenous irrigation techniques sustained agriculture in arid valleys.' },
+      { id:'fv26', theme:'Histoire & Sociologie', en:'Stratified', fr:'Stratifié / Hiérarchisé', syn:'Divided into social layers', ex:'Burial goods reveal a highly stratified Bronze Age society.' },
+      { id:'fv27', theme:'Histoire & Sociologie', en:'Sedentary', fr:'Sédentaire', syn:'Settled in one place', ex:'Grain cultivation enabled nomadic bands to adopt sedentary lifestyles.' },
+      { id:'fv28', theme:'Histoire & Sociologie', en:'Rudimentary', fr:'Rudimentaire / Élémentaire', syn:'Basic and undeveloped', ex:'Early stone tools were rudimentary compared to later bronze implements.' },
+      { id:'fv29', theme:'Histoire & Sociologie', en:'Ubiquitous', fr:'Omniprésent', syn:'Found everywhere', ex:'Amphorae were ubiquitous across Mediterranean maritime trade routes.' },
+      { id:'fv30', theme:'Histoire & Sociologie', en:'Prevalent', fr:'Répandu / Prédominant', syn:'Widespread', ex:'Oral transmission was prevalent prior to the spread of literacy.' },
+      { id:'fv31', theme:'Histoire & Sociologie', en:'Pervasive', fr:'Envahissant / Omniprésent', syn:'Spreading throughout', ex:'Print culture had a pervasive influence on Enlightenment thought.' },
+      { id:'fv32', theme:'Histoire & Sociologie', en:'Unprecedented', fr:'Sans précédent', syn:'Never seen before', ex:'The nineteenth century witnessed unprecedented urban population growth.' },
+      { id:'fv33', theme:'Histoire & Sociologie', en:'Inherent', fr:'Inhérent / Intrinsèque', syn:'Built-in / Essential', ex:'Linguists debate whether certain grammatical rules are inherent to humans.' },
+      { id:'fv34', theme:'Histoire & Sociologie', en:'Assimilation', fr:'Assimilation culturelle', syn:'Cultural absorption', ex:'Trade hubs often accelerated the linguistic assimilation of newcomers.' },
+      { id:'fv35', theme:'Histoire & Sociologie', en:'Artifact', fr:'Artéfact archéologique', syn:'Human-made relic', ex:'Ceramic artifacts provide vital clues about household diets.' },
+      { id:'fv36', theme:'Histoire & Sociologie', en:'Hegemony', fr:'Hégémonie / Domination', syn:'Dominant influence', ex:'Naval supremacy secured the empire’s commercial hegemony.' },
+
+      // Psychologie, Arts & Économie (12)
+      { id:'fv37', theme:'Psychologie & Économie', en:'Cognitive', fr:'Cognitif', syn:'Related to mental processes', ex:'Sleep plays an indispensable role in cognitive memory consolidation.' },
+      { id:'fv38', theme:'Psychologie & Économie', en:'Aesthetic', fr:'Esthétique', syn:'Artistically pleasing', ex:'Gothic cathedrals fused structural innovation with aesthetic grandeur.' },
+      { id:'fv39', theme:'Psychologie & Économie', en:'Patronage', fr:'Mécénat', syn:'Financial sponsorship', ex:'Renaissance workshops flourished under aristocratic patronage.' },
+      { id:'fv40', theme:'Psychologie & Économie', en:'Scarcity', fr:'Rareté / Pénurie', syn:'Limited availability', ex:'Resource scarcity drives technological substitution in markets.' },
+      { id:'fv41', theme:'Psychologie & Économie', en:'Depict', fr:'Dépeindre / Représenter', syn:'Portray visually', ex:'Cave murals vividly depict herds of prehistoric bison.' },
+      { id:'fv42', theme:'Psychologie & Économie', en:'Subliminal', fr:'Subliminal / Inconscient', syn:'Below conscious awareness', ex:'Psychologists tested whether subliminal cues alter consumer choices.' },
+      { id:'fv43', theme:'Psychologie & Économie', en:'Altruism', fr:'Altruisme', syn:'Selfless behavior', ex:'Evolutionary biologists study kin selection to explain animal altruism.' },
+      { id:'fv44', theme:'Psychologie & Économie', en:'Commodity', fr:'Matière première / Denrée', syn:'Tradeable raw good', ex:'Salt functioned as a prized commodity across trans-Saharan routes.' },
+      { id:'fv45', theme:'Psychologie & Économie', en:'Avant-garde', fr:'Avant-gardiste', syn:'Radically innovative', ex:'Avant-garde composers rejected classical harmonic conventions.' },
+      { id:'fv46', theme:'Psychologie & Économie', en:'Heuristic', fr:'Heuristique (raccourci mental)', syn:'Mental shortcut', ex:'Humans rely on heuristics to make rapid judgments under uncertainty.' },
+      { id:'fv47', theme:'Psychologie & Économie', en:'Monopoly', fr:'Monopole', syn:'Exclusive market control', ex:'Chartered companies long held a state-backed monopoly on spice imports.' },
+      { id:'fv48', theme:'Psychologie & Économie', en:'Intrinsic', fr:'Intrinsèque', syn:'Innate / Internal', ex:'Intrinsic motivation fosters deeper learning than external rewards.' },
+
+      // Connecteurs & Nuances Académiques (12)
+      { id:'fv49', theme:'Connecteurs Académiques', en:'Albeit', fr:'Bien que / Quoique', syn:'Although (concise)', ex:'The technique proved reliable, albeit computationally intensive.' },
+      { id:'fv50', theme:'Connecteurs Académiques', en:'Notwithstanding', fr:'Malgré / Nonobstant', syn:'In spite of', ex:'Notwithstanding initial skepticism, the vaccine achieved wide adoption.' },
+      { id:'fv51', theme:'Connecteurs Académiques', en:'Conversely', fr:'Inversement', syn:'On the opposite hand', ex:'Warm air rises; conversely, dense cold air sinks toward the surface.' },
+      { id:'fv52', theme:'Connecteurs Académiques', en:'Thereby', fr:'De ce fait / Ainsi', syn:'As a direct result', ex:'Wetlands filter runoff, thereby protecting coastal coral reefs.' },
+      { id:'fv53', theme:'Connecteurs Académiques', en:'Whereas', fr:'Tandis que', syn:'In contrast to', ex:'Ectotherms rely on external heat, whereas endotherms generate it internally.' },
+      { id:'fv54', theme:'Connecteurs Académiques', en:'Nevertheless', fr:'Néanmoins', syn:'Even so / However', ex:'The sample was modest; nevertheless, the trend was statistically robust.' },
+      { id:'fv55', theme:'Connecteurs Académiques', en:'Consequently', fr:'Par conséquent', syn:'As a consequence', ex:'Sediment blocked the harbor; consequently, merchants relocated.' },
+      { id:'fv56', theme:'Connecteurs Académiques', en:'Hence', fr:'D’où / C’est pourquoi', syn:'For this reason', ex:'Water expands when freezing; hence, ice floats on liquid lakes.' },
+      { id:'fv57', theme:'Connecteurs Académiques', en:'Furthermore', fr:'En outre / De plus', syn:'In addition', ex:'The method is non-invasive; furthermore, it yields immediate results.' },
+      { id:'fv58', theme:'Connecteurs Académiques', en:'Arguably', fr:'Sans doute / On peut soutenir que', syn:'It can be maintained that', ex:'The printing press was arguably the most disruptive invention of its era.' },
+      { id:'fv59', theme:'Connecteurs Académiques', en:'Predominantly', fr:'Principalement', syn:'Mainly / Chiefly', ex:'Early Mesopotamian cities were predominantly agricultural centers.' },
+      { id:'fv60', theme:'Connecteurs Académiques', en:'Invariably', fr:'Invariablement / Toujours', syn:'Without exception', ex:'Rapid deforestation invariably accelerates topsoil erosion.' }
+    ];
+
+    /* =========================================================================
+       5. FICHES DE GRAMMAIRE (8 TOEIC + 8 TOEFL)
+       ========================================================================= */
+    const TOEIC_GRAMMAR = [
+      {
+        id:'tg1', title:'1. Temps verbaux & Concordance', level:'Incontournable',
+        summary:'Maîtriser les marqueurs temporels du TOEIC (since, by + futur, subordonnées de temps sans "will").',
+        rules:['Past Simple : action datée révolue (last quarter, in 2023).', 'Present Perfect : lien avec le présent (since, over the past decade, recently).', 'Future Perfect (will have + V-en) : bilan avant une échéance future (by next Friday).', 'Jamais de "will" après when, once, as soon as, before, until.'],
+        examples:['By Q4, the subsidiary [will have streamlined] its procurement.', 'Once the vendor [remits] the invoice, accounting will process it.'],
+        traps:['"Since" introduit un point de départ (since 2021) ; "for" une durée (for three years).'],
+        quiz:[
+          { q:'By the end of the fiscal year, the firm _____ three regional warehouses.', opts:['will open','will have opened','opened','has opened'], ans:1, exp:'"By the end of the fiscal year" impose le Future Perfect ("will have opened").' },
+          { q:'Please notify logistics as soon as the consignment _____ customs.', opts:['will clear','cleared','clears','is clearing'], ans:2, exp:'Après "as soon as", on utilise le Present Simple ("clears").' }
+        ]
+      },
+      {
+        id:'tg2', title:'2. Voix Passive & Participes (-ed vs -ing)', level:'Très fréquent',
+        summary:'Distinguer qui fait l’action (actif / -ing) de qui la subit (passif / -ed).',
+        rules:['Passif : BE conjugué + Participe Passé (+ by agent). Absence d’objet direct juste après le verbe.', 'Participe -ing : décrit la cause ou un sujet actif (a promising forecast, pending approval).', 'Participe -ed : décrit l’état ou un sujet passif (enclosed receipt, revised itinerary).'],
+        examples:['All reimbursement claims must [be verified] by payroll.', 'Please review the [attached] compliance guidelines.'],
+        traps:['Un verbe intransitif (happen, occur, arrive, rise) ne se met JAMAIS au passif.'],
+        quiz:[
+          { q:'The discrepancy in the quarterly ledger _____ during yesterday’s audit.', opts:['uncovered','was uncovered','has uncovered','uncovering'], ans:1, exp:'L’écart a été découvert (passif) hier (passé) → "was uncovered".' },
+          { q:'Candidates must submit a _____ copy of their credentials.', opts:['certifying','certified','certify','certification'], ans:1, exp:'La copie est certifiée (sens passif) → participe passé adjectif "certified".' }
+        ]
+      },
+      {
+        id:'tg3', title:'3. Conditionnels & Subjonctif Pro', level:'Score 850+',
+        summary:'Utiliser les inversions formelles ("Should you...", "Had we...") et le subjonctif après recommend/stipulate.',
+        rules:['Inversion type 1 : Should + S + BV (= If S + Present).', 'Inversion type 3 : Had + S + V-en, S + would have + V-en.', 'Subjonctif pro : stipulate / mandate / recommend / insist + THAT + S + Base Verbale (sans -s).'],
+        examples:['[Should] you require a contingency budget, contact finance.', 'The contract stipulates that the vendor [remit] payment within 15 days.'],
+        traps:['Ne pas mettre de "-s" au subjonctif : "It is imperative that she attend (PAS attends)."'],
+        quiz:[
+          { q:'_____ the shipment arrive damaged, our carrier will expedite a replacement.', opts:['Should','Would','Unless','Despite'], ans:0, exp:'Inversion conditionnelle formelle : "Should the shipment arrive..." = "If it arrives...".' },
+          { q:'The compliance officer insisted that every branch _____ the new protocol.', opts:['adopts','adopt','adopted','to adopt'], ans:1, exp:'Subjonctif après "insisted that" → base verbale "adopt".' }
+        ]
+      },
+      {
+        id:'tg4', title:'4. Connecteurs (Concession, Cause, Condition)', level:'Essentiel (Part 5 & 6)',
+        summary:'Distinguer prépositions (+ nom/V-ing) et conjonctions (+ sujet + verbe).',
+        rules:['Concession : Despite / In spite of (+ Nom) vs Although / Even though (+ S+V).', 'Cause : Due to / Owing to / Because of (+ Nom) vs Because / Since (+ S+V).', 'Condition : Provided that / Unless (+ S+V) vs In the event of (+ Nom).'],
+        examples:['[Despite] the production bottleneck, we met the deadline.', '[Provided that] a quorum is reached, the board will vote today.'],
+        traps:['"Despite of" est TOUJOURS faux ! "During" est toujours suivi d’un nom, jamais d’un verbe.'],
+        quiz:[
+          { q:'_____ stringent budget constraints, the team delivered an innovative prototype.', opts:['Although','Despite','Whereas','Because'], ans:1, exp:'"stringent budget constraints" est un groupe nominal → préposition "Despite".' },
+          { q:'The rebate applies _____ the order is finalized before June 30.', opts:['due to','during','provided that','despite'], ans:2, exp:'Condition suivie d’une proposition (S+V) → "provided that".' }
+        ]
+      },
+      {
+        id:'tg5', title:'5. Familles de Mots (Word Forms)', level:'30% de la Part 5',
+        summary:'Identifier nom, verbe, adjectif ou adverbe en 3 secondes grâce aux suffixes.',
+        rules:['Nom (-tion, -ment, -ity, -ance) : après a/an/the, possessif ou préposition.', 'Adjectif (-ive, -al, -ous, -able) : devant un nom ou après be/remain/become.', 'Adverbe (-ly) : modifie un verbe, un adjectif ou un participe passé.'],
+        examples:['The merger proved [exceptionally] (adv.) [lucrative] (adj.).', 'We appreciate your prompt [compliance] (nom).'],
+        traps:['Attention aux adjectifs en -ly : timely, costly, friendly, quarterly.'],
+        quiz:[
+          { q:'The new automated scanners operate far more _____ than manual tracking.', opts:['reliability','reliable','reliably','rely'], ans:2, exp:'Il faut un adverbe ("reliably") pour modifier le verbe "operate".' },
+          { q:'Executives reached a _____ decision regarding the Tokyo subsidiary.', opts:['unanimously','unanimity','unanimous','unify'], ans:2, exp:'Adjectif requis devant le nom "decision" → "unanimous".' }
+        ]
+      },
+      {
+        id:'tg6', title:'6. Prépositions & Phrasal Verbs Business', level:'Fréquent',
+        summary:'Maîtriser les collocations prépositionnelles et verbes à particules du monde professionnel.',
+        rules:['In compliance WITH, eligible FOR, exempt FROM, responsible FOR, prior TO.', 'Phrasal verbs clés : call off (annuler), put off (reporter), carry out (exécuter), draw up (rédiger un contrat), phase out (retirer progressivement).'],
+        examples:['All equipment must be inspected [prior to] dispatch.', 'Management decided to [phase out] the legacy software by December.'],
+        traps:['"Look forward to", "be committed to" et "prior to" sont suivis de V-ing ou d’un nom (jamais d’un infinitif).'],
+        quiz:[
+          { q:'Our legal department ensures all contracts remain in full compliance _____ local laws.', opts:['to','with','for','at'], ans:1, exp:'Expression figée : "in compliance with".' },
+          { q:'The committee was forced to _____ the keynote session due to the storm.', opts:['call off','carry out','draw up','fill in'], ans:0, exp:'"call off" signifie annuler.' }
+        ]
+      },
+      {
+        id:'tg7', title:'7. Comparatifs, Superlatifs & Quantifieurs', level:'Essentiel',
+        summary:'Renforcer un comparatif et accorder les quantifieurs avec noms dénombrables/indénombrables.',
+        rules:['Renforcement de comparatif : much / far / substantially + comparatif (jamais "very").', 'Dénombrables (pluriel) : fewer, many, several, a number of.', 'Indénombrables (singulier : equipment, information, feedback, overhead) : less, much, an amount of.'],
+        examples:['Air freight is [substantially faster] than maritime shipping.', 'We experienced [fewer] bottlenecks after the overhaul.'],
+        traps:['"Information", "equipment" et "advice" ne prennent JAMAIS de -s.'],
+        quiz:[
+          { q:'The revised itinerary is _____ more convenient for our European clients.', opts:['very','much','many','most'], ans:1, exp:'On renforce un comparatif ("more convenient") avec "much".' },
+          { q:'After streamlining the portal, HR received _____ inquiries about payroll.', opts:['less','fewer','little','much'], ans:1, exp:'"inquiries" est dénombrable au pluriel → "fewer".' }
+        ]
+      },
+      {
+        id:'tg8', title:'8. Pronoms Relatifs & Réfléchis', level:'Intermédiaire',
+        summary:'Choisir entre who, whom, whose, which, where et utiliser les pronoms réfléchis pour l’emphase.',
+        rules:['WHO (personne sujet), WHOM (après préposition : "to whom"), WHOSE (possession), WHICH (chose/clause), WHERE (lieu).', 'Pronoms réfléchis (herself, themselves) : sujet = objet, ou emphase ("The CEO herself attended").'],
+        examples:['The vendor [whose] bid was lowest won the tender.', 'Applicants must verify the figures [themselves] before submission.'],
+        traps:['Après une virgule (relative non-déterminative), on utilise "which" ou "who", JAMAIS "that".'],
+        quiz:[
+          { q:'The consultant _____ we liaised with last quarter has opened her own firm.', opts:['whose','which','whom','where'], ans:2, exp:'Complément d’objet personne → "whom".' },
+          { q:'The new warehouse, _____ is located near the port, can store 10,000 pallets.', opts:['that','which','where','what'], ans:1, exp:'Après une virgule pour une chose en fonction sujet → "which" (jamais "that").' }
+        ]
+      }
+    ];
+
+    const TOEFL_GRAMMAR = [
+      {
+        id:'fg1', title:'1. Inversions Négatives & Restrictives', level:'Score 27+ Writing',
+        summary:'Placer un adverbe négatif/restrictif en tête de phrase pour créer un style académique percutant.',
+        rules:['Not only + aux + S + V, but also...', 'Rarely / Seldom / Never / Little + aux + S + V.', 'Only by + V-ing / Only after + N + aux + S + V.'],
+        examples:['[Not only does] desiccation threaten amphibians, but it also alters soil microbes.', '[Rarely have] archaeologists uncovered such intact wooden artifacts.'],
+        traps:['Ne jamais oublier l’auxiliaire (do/does/did/have/can) avant le sujet !'],
+        quiz:[
+          { q:'Not only _____ coastal erosion, but mangroves also shelter juvenile fish.', opts:['they mitigate','do they mitigate','mitigate they','they do mitigate'], ans:1, exp:'Inversion obligatoire après "Not only" : "do they mitigate".' },
+          { q:'Only after extensive empirical testing _____ the new paradigm accepted.', opts:['the scientists','was','did','it was'], ans:1, exp:'Inversion au passif passé : "was the new paradigm accepted".' }
+        ]
+      },
+      {
+        id:'fg2', title:'2. Propositions Participiales Réduites', level:'Essentiel Reading & Writing',
+        summary:'Condenser les phrases académiques en remplaçant "which/who + verbe" par V-ing (actif) ou V-ed (passif).',
+        rules:['Voix active : "Species [that inhabit] caves" → "Species [inhabiting] caves".', 'Voix passive : "Samples [that were extracted] from ice" → "Samples [extracted] from ice".', 'Attention à identifier le vrai verbe principal de la phrase au Reading !'],
+        examples:['[Driven] by anthropogenic warming, glaciers are retreating rapidly.', 'Researchers [analyzing] the anomaly published their findings.'],
+        traps:['Éviter le "Dangling Modifier" : le sujet implicite du participe DOIT être le sujet de la principale.'],
+        quiz:[
+          { q:'The ceramic vessels _____ at the Bronze Age site reveal a stratified society.', opts:['excavating','excavated','were excavated','which excavating'], ans:1, exp:'Relative passive réduite ("which were excavated" → "excavated").' },
+          { q:'_____ in arid basins, these plants evolved deep root systems.', opts:['Thrived','Thriving','They thrive','To thriving'], ans:1, exp:'Sens actif ("plants that thrive") → participe présent "Thriving".' }
+        ]
+      },
+      {
+        id:'fg3', title:'3. Subjonctif Académique & Mandative Clauses', level:'Avancé',
+        summary:'Formuler des recommandations scientifiques ou politiques de façon formelle.',
+        rules:['recommend / suggest / insist / demand / urge / it is imperative + THAT + S + Base Verbale.', 'Négation : THAT + S + NOT + Base Verbale (pas de "don’t/doesn’t").'],
+        examples:['The panel recommended that the municipality [expand] green corridors.', 'It is vital that the control group [not be] exposed to the variable.'],
+        traps:['"Be" reste invariable au subjonctif : "that the data be corroborated".'],
+        quiz:[
+          { q:'Ecologists urge that governments _____ strict limits on coastal dredging.', opts:['imposes','impose','imposed','to impose'], ans:1, exp:'Subjonctif après "urge that" → base verbale "impose".' },
+          {
